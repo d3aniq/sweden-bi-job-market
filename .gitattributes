@@ -1,0 +1,3 @@
+# Språkstatistik på GitHub
+# dbt-modellerna är SQL, som GitHub annars inte räknar med.
+*.sql linguist-detectable
