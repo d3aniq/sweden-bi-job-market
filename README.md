@@ -2,6 +2,8 @@
 
 *[In English](README.en.md)*
 
+[![tests](https://github.com/d3aniq/sweden-bi-job-market/actions/workflows/tests.yml/badge.svg)](https://github.com/d3aniq/sweden-bi-job-market/actions/workflows/tests.yml)
+
 Vad efterfrågas i BI-jobben i Västsverige? Hur har efterfrågan på Power BI,
 Qlik, Databricks, dbt, Fabric och de andra verktygen förändrats i
 platsannonserna sedan 2016, och hur skiljer sig Västra Götaland från
@@ -331,6 +333,19 @@ annonser redan i stickprovet.
 
 En kontroll som inte kan fallera är ingen kontroll.
 
+### Automatiska testkörningar
+
+Vid varje push kör GitHub Actions hela kedjan, från inläsning till gold,
+med alla 73 tester. Datan är liten och påhittad
+([`ci/fixture.py`](ci/fixture.py)), så körningen visar att koden gör rätt,
+inte att källan gör det. Den frågan besvaras när pipelinen körs på riktig
+data.
+
+Ordlistan har ett facit: 24 syntetiska annonser med kända fällor och deras
+riktiga motsvarigheter, till exempel DAX som språk och som aktieindex. Till
+sist läggs en terapiannons in som ordlistan missar, och då ska rätt test
+stoppa bygget.
+
 ### En tröskel som flyttades, och varför
 
 Ort och yrke skulle finnas för 95 % av annonserna varje år. 2020 klarar
@@ -382,9 +397,6 @@ där gold från den fulla körningen ligger som Parquet (11 MB), eller bara
   pipelinen läser om allt. Rätt vore att bara läsa nya filer och slå ihop
   på `original_id`.
 - **Schemaläggning.** Inget kör kedjan automatiskt. Ett kvartalsjobb räcker.
-- **Enhetstester av ordlistan.** Grindarna testar mot riktig data, och det
-  var så de fyra betydelserna av DBT hittades. Ordlistan borde också ha
-  syntetiska fall, en rad per känd fälla, som körs utan data.
 - **Ordlistan mot en taxonomi.** Termerna är handplockade. JobTechs
   taxonomi har kompetensbegrepp med id, och en mappning dit skulle göra
   jämförelsen med berikningen exakt i stället för via etiketter.

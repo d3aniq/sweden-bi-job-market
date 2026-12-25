@@ -2,6 +2,8 @@
 
 *[På svenska](README.md)*
 
+[![tests](https://github.com/d3aniq/sweden-bi-job-market/actions/workflows/tests.yml/badge.svg)](https://github.com/d3aniq/sweden-bi-job-market/actions/workflows/tests.yml)
+
 What do BI jobs in western Sweden ask for? How has demand for Power BI,
 Qlik, Databricks, dbt, Fabric and the other tools changed in job ads since
 2016, and how does Västra Götaland (the Gothenburg region) differ from the
@@ -342,6 +344,19 @@ already in the sample.
 
 A check that cannot fail is not a check.
 
+### Automated test runs
+
+On every push, GitHub Actions runs the whole chain, from ingestion to gold,
+with all 73 tests. The data is small and made up
+([`ci/fixture.py`](ci/fixture.py)), so the run shows that the code is
+right, not that the source is. That question is answered when the pipeline
+runs on real data.
+
+The dictionary has an answer key: 24 synthetic ads with known traps and
+their genuine counterparts, such as DAX the language and DAX the stock
+index. Finally, a therapy ad that the dictionary misses is added, and the
+right test must stop the build.
+
 ### A threshold that moved, and why
 
 Location and occupation were to be present for 95 % of ads every year.
@@ -395,9 +410,6 @@ open the `.pbix` file.
   files and merge on `original_id`.
 - **Scheduling.** Nothing runs the chain automatically. A quarterly job is
   enough.
-- **Unit tests for the dictionary.** The gates test against real data, and
-  that is how the four meanings of DBT were found. The dictionary should
-  also have synthetic cases, one row per known trap, that run without data.
 - **The dictionary against a taxonomy.** The terms are hand-picked.
   JobTech's taxonomy has skill concepts with ids, and mapping to them would
   make the comparison with the enrichment exact instead of label-based.

@@ -1,0 +1,52 @@
+# Kör hela pipelinen mot påhittad data (ci/fixture.py): inläsning, silver,
+# gold och alla dbt-tester. Den riktiga datan är för stor för det här och
+# testas när pipelinen körs på riktigt.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: dbt deps --profiles-dir .
+        working-directory: dbt
+
+      - name: Bygg och testa på påhittad data
+        env:
+          BI_JOBB_DATA_DIR: ${{ runner.temp }}/ok
+        run: |
+          python ci/fixture.py
+          python ingest/load_bronze.py
+          (cd dbt && dbt build --profiles-dir .)
+          python ci/check.py
+
+      # En kontroll som inte kan fallera är ingen kontroll.
+      - name: En terapiannons ska stoppa bygget
+        env:
+          BI_JOBB_DATA_DIR: ${{ runner.temp }}/broken
+        run: |
+          python ci/fixture.py --broken
+          python ingest/load_bronze.py
+          cd dbt
+          if dbt build --profiles-dir . > "$RUNNER_TEMP/broken.log"; then
+            echo "Bygget gick igenom trots felet"; exit 1
+          fi
+          grep "in test dbt_not_in_care_occupations" "$RUNNER_TEMP/broken.log"
